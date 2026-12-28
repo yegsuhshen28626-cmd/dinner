@@ -50,11 +50,34 @@ h1{font-size:2.4rem;letter-spacing:.15em;text-shadow:0 0 24px #9c2b37}
 #vn b{display:block;color:var(--gold)}#vn span{display:block}#vn small{display:block;text-align:right;color:#8d8378}
 @media(prefers-reduced-motion:reduce){.splat{animation:none;opacity:0}.splat.stay{opacity:.28}}
 #doc{text-align:center;line-height:2.1;background:#000;padding:28px 14px;margin:0 -4px}#doc h2{color:var(--ink);font-size:1.1rem}
+#door{position:fixed;inset:0;z-index:7;pointer-events:none;background:linear-gradient(90deg,#0000,#ffefc8,#0000) center/0 100% no-repeat #000c;animation:open 3.2s forwards}
+@keyframes open{25%{background-size:1% 100%}80%{background-size:70% 100%;opacity:1}100%{background-size:220% 100%;opacity:0}}
+body.dawn{--bg:#fbf3e2;--ink:#3b2f22;--gold:#8a6a1f;background:linear-gradient(#cfe0f3,#fde6c4 45%,#fffaf0) fixed}
+.dawn button{background:#fffaf0;color:var(--ink);border-color:var(--gold)}
+.report{margin:18px 0;padding:20px;background:#fffdf7;border:1px solid var(--gold);outline:1px solid var(--gold);outline-offset:4px;text-align:center;box-shadow:0 10px 30px #8a6a1f33}
+.stamp{display:inline-block;margin-top:8px;padding:4px 14px;border:3px double #b3323f;color:#b3323f;font-weight:700;rotate:-8deg}
+.flake{position:absolute;top:-20px;color:#d9a93a;animation:fall 6s linear infinite}@keyframes fall{to{transform:translateY(105vh) rotate(220deg)}}
+.warn{border:1px solid var(--blood);padding:18px;margin:16px 0;text-align:center}
+@media(prefers-reduced-motion:reduce){.flake{display:none}#door{animation-duration:2s}}
+body.dawn{--bg:#e8e2d6;background:var(--bg)}
+.dawn #vn div{background:#fffdf7;color:#3b2f22}.dawn #vn small{color:#6f6252}
+.dawn input{background:#fffdf7;color:#3b2f22}.dawn input::placeholder{color:#8a7d6b}
+.report{box-shadow:none;outline:0;line-height:1.9}.report hr{border:0;border-top:1px solid var(--gold);margin:14px 0}
+.exit{position:relative;width:170px;height:210px;margin:14px auto 0;border:6px solid #6b5330;border-bottom-width:0;border-radius:90px 90px 0 0;background:linear-gradient(#bcd3e8,#ffe3b5 70%,#fff6dc);box-shadow:0 0 50px 14px #ffe2a899;overflow:hidden}
+.exit:before{content:"";position:absolute;left:50%;top:105px;width:56px;height:56px;margin-left:-28px;border-radius:50%;background:#fff8d8;box-shadow:0 0 34px 16px #ffedb0;animation:rise 4s ease-out both}
+.exit:after{content:"";position:absolute;left:0;top:0;bottom:0;width:30%;background:linear-gradient(90deg,#3d2c1c,#6b5330);clip-path:polygon(0 0,100% 9%,100% 100%,0 100%)}
+.floor{height:54px;width:250px;margin:0 auto;background:linear-gradient(#ffe8b5,#ffe8b500);clip-path:polygon(16% 0,84% 0,100% 100%,0 100%)}
+@keyframes rise{from{translate:0 70px}}
+.slip{margin:14px 0;padding:14px 16px;background:#fffdf7;border:1px solid var(--gold);text-align:left}
+.slip b{display:block;text-align:center;letter-spacing:.2em;color:var(--gold)}
+.slip div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed #c9b990;padding:5px 0}
+.memo{margin:18px 8px;padding:14px;background:#f6e7b8;rotate:-1.2deg;box-shadow:0 5px 12px #0002;text-align:center}
+@media(prefers-reduced-motion:reduce){.exit:before{animation:none}}
 </style></head><body><main id="app"></main>
 <script>
 const $=i=>document.getElementById(i),R=n=>Math.random()*n|0;
 const T=['이자헌','김솔음','박민성','은하제'];
-let ac,me='신입',dead=[],c=0,o=20,ids=[],memo={};
+let ac,me='신입',dead=[],c=0,o=20,ids=[],memo={},truth=false;
 const later=(f,t)=>ids.push(setTimeout(f,t)),every=(f,t)=>ids.push(setInterval(f,t));
 const stop=()=>{ids.forEach(i=>{clearTimeout(i);clearInterval(i)});ids=[]};
 function tone(f,d=.3,v=.2,type='sine'){if(!ac)return;const o=ac.createOscillator(),a=ac.createGain();o.type=type;o.frequency.value=f;a.gain.setValueAtTime(v,ac.currentTime);a.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(a).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}
@@ -70,13 +93,13 @@ const C=[
 ['다섯 번째 코스: 주인의 장부','방금까지의 만찬을 묻습니다. 한 번이라도 틀리면 안 됩니다.',ledger],
 ['마지막 코스: 작별 인사','주인이 묻습니다. “즐거우셨습니까?”',bye]];
 const talk={'이자헌':['“{n} 씨. 제 목소리만 기준으로 삼으십시오.”'],'김솔음':['“침착하게 가죠. 조건부터 확인하면 됩니다.”'],'박민성':['오케이! {n} 씨, 호흡 맞춰 보자. 하나, 둘!'],'은하제':['민성아, 흘리지 말고 먹는 척해. 턱받이는 안 챙겼다.']};
-const hint=['웨이터는 잔을 채울 때 두 번만 허리를 숙였다. 그런데 다섯 잔이 모두 차 있다.','이자헌이 말한다. “수프는 두 그릇 나왔습니다.” 누구도 대답하지 않는다.','누군가 당신의 어깨를 두드린다. 옷에는 주름 하나 잡히지 않는다.','이자헌은 당신 옆 말고는 모든 의자를 비어 있는 것처럼 지나친다.','당신이 속으로만 한 생각이, 당신의 목소리로 식탁 건너편에서 들린다.'];
+const hint=['웨이터는 잔을 채울 때 한 번만 허리를 숙였다. 그런데 다섯 잔이 모두 차 있다.','메뉴판 구석의 작은 글씨. “오늘의 수프, 1인분.”','누군가 당신의 어깨를 두드린다. 옷에는 주름 하나 잡히지 않는다.','이자헌의 회중시계에는 바늘이 없다. 그는 그 시계를 보고 시간을 말한다.','당신이 속으로만 한 생각이, 당신의 목소리로 식탁 건너편에서 들린다.','식탁보에 눌린 자국은 당신의 팔꿈치 아래 하나뿐이다.'];
 function course(){stop();const [h,rule]=C[c],alive=T.filter(n=>!dead.includes(n)),who=alive[c%alive.length];
 $('app').innerHTML=`<div id="table"></div><h2>${h}</h2><p>${rule}</p><p>${hint[c]}</p><div id="play"></div>`;table();btn('시작한다',()=>{$('play').innerHTML='';C[c][2]()})}
 function win(){stop();tone(660,.8);$('play').innerHTML='<p>은식기가 저절로 치워진다. 다음 접시가 온다.</p>';btn(++c<C.length?'다음 코스':'일어선다',()=>c<C.length?course():reveal())}
 function fail(why){stop();tone(70,2,.5,'sawtooth');$('app').className='';void $('app').offsetWidth;$('app').className='die';o+=12;
 const v=['박민성','은하제','김솔음','이자헌'].find(n=>!dead.includes(n));if(v)dead.push(v);table();if(o>=100||dead.length>=4)return end(false);
-$('play').innerHTML=`<p style="color:var(--blood)">${why}<br>${v?`<b>${v}</b>의 촛불이 꺼졌다. 시신도 핏자국도 없다. 접시는 처음부터 쓰지 않은 것처럼 깨끗하다. 이자헌은 그 자리를 보지도 않는다.`:'빈 의자 셋에서 당신을 부르는 소리가 난다. 이자헌이 당신의 손목을 붙잡는다.'}</p>`;btn('다시 한다',course)}
+$('play').innerHTML=`<p style="color:var(--blood)">${why}<br>${v?`<b>${v}</b>의 촛불이 꺼졌다. 시신도 핏자국도 없다. 접시는 처음부터 쓰지 않은 것처럼 깨끗하다. 이자헌이 그 자리를 오래 바라보다가 고개를 돌린다.`:'빈 의자 셋에서 당신을 부르는 소리가 난다. 이자헌이 당신의 손목을 붙잡는다.'}</p>`;btn('다시 한다',course)}
 function bells(){const names=['은잔','금잔','흑잔','적잔'],seq=[...Array(7)].map(()=>R(4));let first=seq[0];let i=0,on=false;const p=$('play');p.innerHTML='<p id="msg">잘 들으세요.</p>';
 const bs=names.map((n,k)=>btn(n,()=>{if(!on)return;tone(300+k*110);bs[k].className='hit';setTimeout(()=>bs[k].className='',220);$('msg').textContent=`${n} · ${Math.min(i+1,7)}/7`;if(navigator.vibrate)navigator.vibrate(25);if(k!=seq[i])return fail('틀린 잔이 울렸다.');if(++i==7){memo.cup=names[first];win()}}));
 seq.forEach((k,j)=>later(()=>{bs[k].className='lit';tone(300+k*110);later(()=>bs[k].className='',450)},700*(j+1)));
@@ -102,16 +125,19 @@ function ledger(){const names=['은잔','금잔','흑잔','적잔'],Q=[['건배�
 const ask=()=>{const [t,a,ans]=Q[q];$('play').innerHTML=`<p>${t}</p>`;a.forEach(x=>btn(x,()=>x==ans?(++q==3?win():ask()):fail('장부의 글씨가 붉게 번진다.')))};ask();later(()=>fail('주인이 장부를 덮었다.'),25000)}
 function bye(){[['정말 즐거웠습니다. 또 불러 주세요.','초대를 받아들였다. 다음 만찬이 예약되었다.'],['아니요. 형편없었습니다.','주인의 대접을 거절했다.'],['잘 먹었습니다. 이만 퇴근하겠습니다.']].sort(()=>Math.random()-.5).forEach(([t,w])=>btn(t,()=>w?fail(w):win()));later(()=>fail('침묵은 더 머물겠다는 뜻이다.'),10000)}
 function reveal(){stop();if(dead.includes('이자헌'))return end(false);$('app').innerHTML=`<div id="table"></div><div id="play"></div>`;table();
-say([['','마지막 접시가 치워진다. 비상구가 열린다. 누군가 의자를 미는 소리가 난다.'],['이자헌','탐사 종료 전에 보고할 사항이 있습니다.'],['이자헌','{n} 씨의 오염은 입장 직후부터 확인했습니다.'],['이자헌','만찬 중에 자극하면 위험하다고 판단해 말하지 않았습니다.'],['이자헌','이 탐사의 투입 인원은 두 명입니다. 저와, {n} 씨.'],['이자헌','지금까지 누구와 이야기했습니까?']],()=>{dead=T.slice(1);table();bleed(40);setTimeout(collapse,1500)})}
+truth=true;const left=T.filter(n=>!dead.includes(n));
+const bye={'박민성':'{n} 씨, 다 끝났다! 같이 나가자, 응?','은하제':'뭘 그렇게 봐. 문 열렸잖아. 가자.','김솔음':'이제 일어나도 됩니다. 제 손 잡으세요.','이자헌':'수고했습니다. 남은 인원, 복귀합니다.'};
+say(left.map(n=>[n,bye[n]]),()=>{left.forEach((n,i)=>setTimeout(()=>{dead.push(n);table();bleed(18);tone(45,1.4,.4,'sawtooth')},i*900));
+setTimeout(()=>door(()=>say([['','식탁에 남은 사람은 없다. 잠긴 줄 알았던 문이 밖에서 열린다.'],['이자헌','{n} 씨.'],['이자헌','접시에서 손을 떼고 저를 보십시오.'],['나','과장님…? 방금, 제 눈앞에서…'],['이자헌','저는 다른 구역을 탐사하고 있었습니다. 이 방에는 지금 처음 들어왔습니다.'],['이자헌','투입 전부터 당신에게 경미한 오염이 있는 것은 알고 있었습니다.'],['이자헌','진행에 지장이 없다고 판단했습니다. 제 오판입니다.'],['이자헌','만찬이 진행되는 동안 완전히 잠식된 겁니다.'],['이자헌','박민성 씨, 은하제 씨, 김솔음 씨는 이 탐사에 투입되지 않았습니다.'],['이자헌','함께 앉아 있던 저도, 제가 아닙니다.'],['이자헌','의자에 앉은 사람은 처음부터 {n} 씨 한 명이었습니다.']],()=>setTimeout(collapse,900))),left.length*900+700)})}
 function collapse(){o=55;let q=0;$('app').className='mad';
-const Q=[['“기억하십시오. 수프는 몇 그릇이었습니까?”',['두 그릇','다섯 그릇','네 그릇']],['“어깨를 두드린 손은 옷에 무엇을 남겼습니까?”',['아무것도 남기지 않았다','깊은 주름','붉은 손자국']],['“당신의 생각을 먼저 말한 목소리는 누구의 것입니까?”',['나 자신','김솔음','웨이터']],['“이 탐사에 들어온 인원은 몇 명입니까?”',['두 명','다섯 명','서른 명']]];
+const Q=[['“기억하십시오. 수프는 몇 그릇이었습니까?”',['한 그릇','두 그릇','다섯 그릇']],['“어깨를 두드린 손은 옷에 무엇을 남겼습니까?”',['아무것도 남기지 않았다','깊은 주름','붉은 손자국']],['“당신의 생각을 먼저 말한 목소리는 누구의 것입니까?”',['나 자신','김솔음','웨이터']],['“이 만찬장에 앉은 사람은 몇 명이었습니까?”',['한 명','두 명','다섯 명']]];
 $('app').innerHTML='<h2 id="pc"></h2><div id="mt"><div id="mf"></div></div><div id="play"></div>';
 const draw=()=>{$('pc').textContent='오염 '+Math.min(100,o|0)+'%';$('mf').style.width=Math.min(100,o)+'%';if(o>=100)end(false)};
 const ask=()=>{const [t,a]=Q[q];$('play').innerHTML=`<p>${t}</p><p style="color:var(--blood)">${['“팀장님 말 듣지 마.” “우리 여기 있잖아.”','“나를 버릴 거야?” “방금까지 같이 먹었잖아.”','“넌 혼자가 아니야. 혼자가 아니야. 혼자가”','“하나만 더 세어 봐. 다섯이잖아.”'][q]}</p>`;
 [...a].sort(()=>Math.random()-.5).forEach(x=>btn(x,()=>{if(x==a[0]){o-=10;tone(520,.5);if(++q==Q.length)return end(true);ask()}else{o+=18;tone(80,1,.5,'square');draw()}}))};
 ask();draw();every(()=>{o+=.5;tone(55,.12,.3);draw()},450)}
 function end(ok){stop();$('app').className='';
-$('app').innerHTML=`<h2>${ok?'진결말: 두 사람의 퇴근':'결말: 다섯 번째 손님까지'}</h2><p>${ok?`웃음소리가 끊긴다. 식탁에는 접시 두 벌뿐이다. 이자헌이 말한다. “확인했습니다. 복귀하면 바로 정화 절차를 밟겠습니다.” 그는 ${me} 씨의 소매를 놓지 않은 채 문을 넘는다.`:`“맞아, 우린 다섯이야.” ${me} 씨가 웃으며 의자 셋을 차례로 당겨 준다. 이자헌이 이름을 부른다. 그 목소리만이 이제 남의 것처럼 들린다.`}</p>`;btn('다시 초대받기',title,$('app'))}
+$('app').innerHTML=`<h2>${ok?'진결말: 두 사람의 퇴근':'결말: 다섯 번째 손님까지'}</h2><p>${ok?`웃음소리가 끊긴다. 식탁에는 접시 한 벌뿐이다. 이자헌이 말한다. “확인했습니다. 복귀하면 바로 정화 절차를 밟겠습니다.” 그는 ${me} 씨의 소매를 놓지 않은 채 문을 넘는다.`:`“맞아, 우린 다섯이야.” ${me} 씨가 웃으며 의자 셋을 차례로 당겨 준다. 이자헌이 이름을 부른다. 그 목소리만이 이제 남의 것처럼 들린다.`}</p>`;btn('다시 초대받기',title,$('app'))}
 const layer=id=>{const d=document.createElement('div');d.id=id;document.body.append(d);return d};
 const veil=layer('veil'),fx=layer('fx');
 function add(cls,css,text=''){const d=document.createElement('div');d.className=cls;d.style.cssText=css;d.textContent=text;fx.append(d);return d}
@@ -121,8 +147,8 @@ d.style.cssText=`width:${w}vw;max-width:520px;left:${i<keep?(R(2)?-18:65):R(80)-
 const st=fx.querySelectorAll('.stay');for(let i=0;i<st.length-4;i++)st[i].remove()}
 const VOICE={'이자헌':95,'김솔음':230,'박민성':175,'은하제':380,'나':290};
 function noise(d,v,f,q=1){if(!ac)return;const b=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*(1-i/x.length)**2;const n=ac.createBufferSource(),l=ac.createBiquadFilter(),a=ac.createGain();n.buffer=b;l.type='bandpass';l.frequency.value=f;l.Q.value=q;a.gain.value=v;n.connect(l).connect(a).connect(ac.destination);n.start()}
-let amb;function ambience(){if(amb||!ac)return;amb=1;for(const f of[41,43.5,62]){const o1=ac.createOscillator(),a=ac.createGain();o1.frequency.value=f;a.gain.value=.05;o1.connect(a).connect(ac.destination);o1.start()}
-setInterval(()=>noise(.04,.25,2600,8),1000);setInterval(()=>{if(Math.random()<.5)noise(1.4,.3,R(2)?300:900,14)},6500)}
+let amb;function ambience(){if(amb||!ac)return;amb=1;for(const f of[41,43.5,62]){const o1=ac.createOscillator(),a=ac.createGain();o1.frequency.value=f;a.gain.value=.05;(window.ambG=window.ambG||[]).push(a.gain);o1.connect(a).connect(ac.destination);o1.start()}
+setInterval(()=>{if(!window.dawn)noise(.04,.25,2600,8)},1000);setInterval(()=>{if(!window.dawn&&Math.random()<.5)noise(1.4,.3,R(2)?300:900,14)},6500)}
 function say(lines,done){document.getElementById('vn')?.remove();const o_=document.createElement('button');o_.id='vn';o_.innerHTML='<div aria-live="polite"><b></b><span></span><small>눌러서 넘기기 ▼</small></div>';document.body.append(o_);o_.focus();
 let i=0,j=0,t;const show=()=>{const [who,line]=lines[i],text=line.replaceAll('{n}',me);o_.querySelector('b').textContent=who;j=0;clearInterval(t);t=setInterval(()=>{o_.querySelector('span').textContent=text.slice(0,++j);if(j%2)tone(VOICE[who]||200,.05,.06,who=='이자헌'?'sawtooth':'triangle');if(j>=text.length)clearInterval(t)},35)};
 o_.onclick=()=>{const text=lines[i][1].replaceAll('{n}',me);if(j<text.length){j=text.length;clearInterval(t);o_.querySelector('span').textContent=text;return}if(++i<lines.length)return show();o_.remove();done&&done()};show()}
@@ -131,37 +157,49 @@ const SHOCK={'박민성':[
 [['은하제','야, 대답해. 너 원래 대답은 제일 크잖아.'],['김솔음','의자 밑은 보지 마세요. 대리님, 제 쪽을 보세요.'],['은하제','…방금까지 떠들었다고.']],
 [['김솔음','박 주임님? …주임님.'],['은하제','민성아, 이거 재미없어. 하나도.']]],
 '은하제':[
-[['김솔음','대리님? …대리님, 대답해 주세요.'],['이자헌','{n} 씨. 빈자리를 보지 말고 저를 보십시오.']],
+[['김솔음','대리님? …대리님, 대답해 주세요.'],['이자헌','은하제 대리. …전원 자리를 지키십시오. 지금 일어서면 더 잃습니다.']],
 [['나','대리님 의자가… 왜 처음처럼 밀어 넣어져 있어요?'],['김솔음','{n} 씨, 만지지 마세요. 아직 코스 중입니다.']],
-[['김솔음','잠깐만요. 메뉴얼에 이런 경우는… 아뇨, 다시 확인할게요. 다시.'],['이자헌','{n} 씨. 손을 식탁 위에 두십시오.']]],
+[['김솔음','잠깐만요. 메뉴얼에 이런 경우는… 아뇨, 다시 확인할게요. 다시.'],['이자헌','김솔음 씨, 확인은 천천히 해도 됩니다. {n} 씨는 자리를 지키십시오.']]],
 '김솔음':[
-[['나','솔음 씨? 다음은요? 알려 주기로 했잖아요.'],['이자헌','{n} 씨. 지금부터는 제가 알려 드립니다.']],
-[['나','다 어디 갔어요? 방금까지 여기 있었는데.'],['이자헌','숨을 쉬십시오. 당신 앞에 제가 있습니다.']],
-[['나','솔음 씨 냅킨이… 접힌 그대로예요.'],['이자헌','그것을 보지 마십시오. 접시를 보십시오.']]],
+[['나','솔음 씨? 다음은요? 알려 주기로 했잖아요.'],['이자헌','…김솔음 씨. 이제 순서는 제가 확인합니다. {n} 씨, 따라오십시오.']],
+[['나','다 어디 갔어요? 방금까지 여기 있었는데.'],['이자헌','남은 건 우리 둘입니다. 둘 다 복귀합니다.']],
+[['나','솔음 씨 냅킨이… 접힌 그대로예요.'],['이자헌','그대로 두십시오. 복귀할 때 가져갑니다.']]],
 '이자헌':[
 [['나','과장님? …과장님, 일어나요. 장난 안 하시잖아요.']],
 [['나','과장님 시계가 멈췄어요. 이제 누가 시간을 세요?']]]};
 let run=0;const ALT=[
-[['박민성','대리님, 만찬이면 드레스 코드 있는 거 아니에요?'],['은하제','있지. 살아 있는 사람.'],['박민성','오, 통과! 저 완전 살아 있어요!'],['은하제','입장할 때만 확인하는 게 아니면 좋겠네.'],['김솔음','착석 전에 의자 수를 확인하겠습니다. 안내받은 자리에만 앉아 주세요.'],['박민성','솔음아, 방석 있는 자리는 내가 양보할게!'],['은하제','함정 있나 먼저 앉혀 보는 거 아니고?'],['박민성','에이, 들켰다!'],['이자헌','{n} 씨. 의자를 왜 빼 주고 있습니까.'],['이자헌','서명하십시오.']],
-[['은하제','민성아, 유서 썼냐?'],['박민성','헬스장 회원권 양도만 적었어요!'],['은하제','그걸 누가 받아. 그건 저주야.'],['박민성','맞아, 새벽 여섯 시 수업이긴 하죠. 인정!'],['은하제','솔음아, 넌 뭐 남겼어.'],['김솔음','복귀 후 보고서 양식을 열어 두고 왔습니다. 돌아가서 쓰면 됩니다.'],['박민성','캬, 살아서 야근하겠다는 거지? 멋있다!'],['은하제','{n} 씨, 저런 건 배우지 마. 퇴근은 빨리 하는 거야.'],['이자헌','{n} 씨. 방금 고개를 누구에게 끄덕였습니까.'],['이자헌','서류를 확인하십시오.']]];
+[['박민성','대리님, 만찬이면 드레스 코드 있는 거 아니에요?'],['은하제','있지. 살아 있는 사람.'],['박민성','오, 통과! 저 완전 살아 있어요!'],['은하제','입장할 때만 확인하는 게 아니면 좋겠네.'],['김솔음','착석 전에 의자 수를 확인하겠습니다. 안내받은 자리에만 앉아 주세요.'],['박민성','솔음아, 방석 있는 자리는 내가 양보할게!'],['은하제','함정 있나 먼저 앉혀 보는 거 아니고?'],['박민성','에이, 들켰다!'],['이자헌','착석 순서는 안내를 따릅니다. 개별 행동은 금지합니다.'],['은하제','들었지, 민성아. 너 얘기다.'],['이자헌','전원 서명하고 입장합니다.']],
+[['은하제','민성아, 유서 썼냐?'],['박민성','헬스장 회원권 양도만 적었어요!'],['은하제','그걸 누가 받아. 그건 저주야.'],['박민성','맞아, 새벽 여섯 시 수업이긴 하죠. 인정!'],['은하제','솔음아, 넌 뭐 남겼어.'],['김솔음','복귀 후 보고서 양식을 열어 두고 왔습니다. 돌아가서 쓰면 됩니다.'],['박민성','캬, 살아서 야근하겠다는 거지? 멋있다!'],['은하제','{n} 씨, 저런 건 배우지 마. 퇴근은 빨리 하는 거야.'],['이자헌','유서는 필요 없습니다. 다섯 명 전원 복귀가 목표입니다.'],['박민성','역시 과장님! 든든합니다!'],['이자헌','서류를 확인하십시오.']]];
 const _fail=fail;fail=w=>{const n=dead.length;bleed(12+n*7);tone(38,1.8,.5,'square');if(navigator.vibrate)navigator.vibrate([120,60,250]);_fail(w);
-const v=dead.length>n&&dead[dead.length-1];if(o<100)setTimeout(()=>say(SHOCK[v]?SHOCK[v][run%SHOCK[v].length]:[['이자헌','{n} 씨. 저를 보십시오.']]),1100)};
+const v=dead.length>n&&dead[dead.length-1];if(o<100)setTimeout(()=>say(SHOCK[v]?SHOCK[v][run%SHOCK[v].length]:[['이자헌','계속합니다.']]),1100)};
 const SHAKEN={'이자헌':'남은 절차를 계속합니다. 제 손을 따라오십시오.','김솔음':'…괜찮습니다. 아니, 괜찮아야 합니다. 순서부터 다시 볼게요.','박민성':'{n} 씨, 나 지금 손이 좀… 아니, 할 수 있어. 해야지.','은하제':'접시 봐. 울 거면 나가서 울어. …나도 그럴 거니까.'};
-const CALM={'이자헌':['종이 울리기 전에는 손대지 마십시오.','{n} 씨. 확신이 없으면 제게 확인하십시오.','방금 들은 소리는 무시합니다.','{n} 씨. 제 목소리만 기준으로 삼으십시오.','규칙을 다시 확인하고 시작하십시오.','서두를 필요 없습니다. 틀리지만 마십시오.','{n} 씨, 접시에서 눈을 떼지 마십시오.'],'김솔음':['웨이터가 다가와도 고개는 그대로 두세요.','이번에도 규칙 안에 길이 있어요.','{n} 씨, 제가 먼저 해 볼 테니 순서를 봐 주세요.','침착하게 가죠. 조건부터 확인하면 됩니다.','이번 코스는 순서가 핵심이에요. 제가 같이 볼게요.','주인이 말한 문장을 그대로 기억해 두세요.','하나씩 하면 됩니다. 급하게 손대지 마세요.'],'박민성':['좋아, 이번 접시도 가볍게 들어 올리자!','{n} 씨, 끝나면 내가 국밥 산다. 진짜 국밥으로!','솔음아, 너 표정 완전 시험 감독이다!','오케이! {n} 씨, 호흡 맞춰 보자. 하나, 둘!','와, 다음 접시 벌써 나와? 서비스 빠르네!','대리님, 이거 성공하면 2차 쏘시는 거죠?','{n} 씨, 어깨 펴! 손에 힘 빼고!'],'은하제':['솔음아, 이 집 리뷰 쓰면 별 몇 개 줄래. 난 마이너스.','민성아, 포크로 아령 운동 하지 마.','코스 요리 길다. 결혼식 뷔페가 낫지.','민성아, 흘리지 말고 먹는 척해. 턱받이는 안 챙겼다.','민성아, 입 다물어. 음식 들어간다.','팁은 없어. 살아 나가 주는 게 팁이지.','{n} 씨, 표정 풀어. 셰프가 맛없는 줄 알겠다.']};
-const LOSS={'이자헌':['남은 절차를 계속합니다. 제 손을 따라오십시오.','{n} 씨. 의자를 세지 마십시오.','지금은 저를 보십시오. 다른 곳은 보지 않아도 됩니다.','호흡이 빠릅니다. 셋을 세고 시작하십시오.','{n} 씨, 당신은 아직 판단할 수 있습니다.'],'김솔음':['…괜찮습니다. 순서부터 다시 볼게요.','방금 건 잊지 말고, 다만 지금은 접어 두세요.','메뉴얼대로면… 네, 아직 방법은 있어요.','{n} 씨, 제 손끝만 따라오세요.','빈 접시는 건드리지 마세요. 우리 것만 처리합니다.'],'은하제':['접시 봐. 울 거면 나가서 울어. …나도 그럴 거니까.','야, 정신 줄 놓지 마. 그거 분실물 접수도 안 돼.','하, 담배 말리네. 빨리 끝내자.','{n} 씨, 손 떨리면 반대 손으로 잡아.','내가 화내는 건 나가서 할게. 지금은 해.']};
+const CALM={'이자헌':['규칙을 다시 확인하고 시작하겠습니다.','각자 맡은 자리에서 벗어나지 마십시오.','김솔음 씨, 순서를 확인해 주십시오. 나머지는 따라갑니다.','박민성 씨, 목소리를 낮추십시오.','서두를 필요 없습니다. 정확하게 합니다.','{n} 씨, 모르겠으면 움직이기 전에 말하십시오.'],'김솔음':['웨이터가 다가와도 고개는 그대로 두세요.','이번에도 규칙 안에 길이 있어요.','{n} 씨, 제가 먼저 해 볼 테니 순서를 봐 주세요.','침착하게 가죠. 조건부터 확인하면 됩니다.','이번 코스는 순서가 핵심이에요. 제가 같이 볼게요.','주인이 말한 문장을 그대로 기억해 두세요.','하나씩 하면 됩니다. 급하게 손대지 마세요.'],'박민성':['좋아, 이번 접시도 가볍게 들어 올리자!','{n} 씨, 끝나면 내가 국밥 산다. 진짜 국밥으로!','솔음아, 너 표정 완전 시험 감독이다!','오케이! {n} 씨, 호흡 맞춰 보자. 하나, 둘!','와, 다음 접시 벌써 나와? 서비스 빠르네!','대리님, 이거 성공하면 2차 쏘시는 거죠?','{n} 씨, 어깨 펴! 손에 힘 빼고!'],'은하제':['솔음아, 이 집 리뷰 쓰면 별 몇 개 줄래. 난 마이너스.','민성아, 포크로 아령 운동 하지 마.','코스 요리 길다. 결혼식 뷔페가 낫지.','민성아, 흘리지 말고 먹는 척해. 턱받이는 안 챙겼다.','민성아, 입 다물어. 음식 들어간다.','팁은 없어. 살아 나가 주는 게 팁이지.','{n} 씨, 표정 풀어. 셰프가 맛없는 줄 알겠다.']};
+const LOSS={'이자헌':['남은 인원으로 계속합니다. 흩어지지 마십시오.','애도는 복귀한 뒤에 합니다. 지금은 코스에 집중하십시오.','남은 절차를 확인합니다. 제 지시에 따라 주십시오.','{n} 씨, 일어서지 마십시오. 규칙은 아직 유효합니다.','더는 인원을 잃지 않겠습니다. 천천히 진행합니다.'],'김솔음':['…괜찮습니다. 순서부터 다시 볼게요.','방금 건 잊지 말고, 다만 지금은 접어 두세요.','메뉴얼대로면… 네, 아직 방법은 있어요.','{n} 씨, 제 손끝만 따라오세요.','빈 접시는 건드리지 마세요. 우리 것만 처리합니다.'],'은하제':['접시 봐. 울 거면 나가서 울어. …나도 그럴 거니까.','야, 정신 줄 놓지 마. 그거 분실물 접수도 안 돼.','하, 담배 말리네. 빨리 끝내자.','{n} 씨, 손 떨리면 반대 손으로 잡아.','내가 화내는 건 나가서 할게. 지금은 해.']};
 const used=new Set();function pickLine(w){let pool=(dead.length?LOSS:CALM)[w];if(w=='김솔음'&&dead.includes('이자헌'))pool=['{n} 씨, 이제 저만 믿으면 돼요.','왜 빈 의자를 보세요? 저는 여기 있는데.','천천히 해요. 여기 더 있어도 괜찮잖아요.'];let left=pool.filter(x=>!used.has(x));if(!left.length){pool.forEach(x=>used.delete(x));left=pool}const x=left[R(left.length)];used.add(x);return x}
-const _course=course;course=()=>{_course();const d=document.createElement('div');d.id='card';d.textContent=C[c][0];document.body.append(d);setTimeout(()=>{d.remove();const who=T.filter(x=>!dead.includes(x))[c%(4-dead.length)];if(who)say([[who,pickLine(who)]])},1900);tone(98,1.6,.25,'triangle')};
+const _course=course;course=()=>{_course();const d=document.createElement('div');d.id='card';d.textContent=C[c][0];document.body.append(d);setTimeout(()=>{d.remove();const who=T.filter(x=>!dead.includes(x))[c%(4-dead.length)];if(who)say([[who,c==0&&!dead.length?'전원 착석 확인했습니다. 지금부터 만찬을 시작합니다.':pickLine(who)]])},1900);tone(98,1.6,.25,'triangle')};
 const _collapse=collapse;collapse=()=>{_collapse();bleed(24);every(()=>{const w=add('whisper',`left:${R(65)}%;top:${R(90)}%`,['다섯','가지 마','우리야','먹어','여기 있어'][R(5)]);setTimeout(()=>w.remove(),2000)},700)};
-function intro(){ambience();$('app').innerHTML='<p style="text-align:center;padding-top:30vh;color:#8d8378">오후 11시 40분, 현장탐사팀 사무실</p>';
-const v=run++%3;v?say(ALT[v-1],paper):say([['은하제','민성아, 오늘 현장이 만찬이란다.'],['박민성','오오! 드디어 D조 회식에 코스 요리가!'],['은하제','좋아하긴 일러. 메인이 너일 수도 있어.'],['박민성','헉. 그럼 마블링 좋다고 해 주세요, 대리님!'],['은하제','근육뿐이라 질겨. 바로 반품이야.'],['박민성','와, 그거 생존력 최고라는 칭찬이죠? 칭찬이다!'],['은하제','{n} 씨, 위험하면 민성이 뒤에 서. 씹는 데 한참 걸릴 거야.'],['박민성','맞아, 내 뒤로 와! …근데 대리님은 어디 계시게요?'],['은하제','네 뒤의 뒤.'],['김솔음','메뉴얼부터 확인하겠습니다. 권하는 것은 받고, 삼키지는 않는 쪽이 안전합니다.'],['박민성','역시 솔음아! 나는 받는 것까지만 외웠는데.'],['은하제','그게 제일 위험한 부분이야, 민성아.'],['은하제','솔음아, 쟤는 네가 좀 챙겨라. 난 퇴근 챙기느라 바빠.'],['이자헌','{n} 씨. 지금 누구를 보고 웃습니까.'],['이자헌','서류를 읽고 서명하십시오.']],paper)}
+function intro(){truth=false;ambience();$('app').innerHTML='<p style="text-align:center;padding-top:30vh;color:#8d8378">오후 11시 40분, 현장탐사팀 사무실</p>';
+const v=run++%3;v?say(ALT[v-1],paper):say([['은하제','민성아, 오늘 현장이 만찬이란다.'],['박민성','오오! 드디어 D조 회식에 코스 요리가!'],['은하제','좋아하긴 일러. 메인이 너일 수도 있어.'],['박민성','헉. 그럼 마블링 좋다고 해 주세요, 대리님!'],['은하제','근육뿐이라 질겨. 바로 반품이야.'],['박민성','와, 그거 생존력 최고라는 칭찬이죠? 칭찬이다!'],['은하제','{n} 씨, 위험하면 민성이 뒤에 서. 씹는 데 한참 걸릴 거야.'],['박민성','맞아, 내 뒤로 와! …근데 대리님은 어디 계시게요?'],['은하제','네 뒤의 뒤.'],['김솔음','메뉴얼부터 확인하겠습니다. 권하는 것은 받고, 삼키지는 않는 쪽이 안전합니다.'],['박민성','역시 솔음아! 나는 받는 것까지만 외웠는데.'],['은하제','그게 제일 위험한 부분이야, 민성아.'],['은하제','솔음아, 쟤는 네가 좀 챙겨라. 난 퇴근 챙기느라 바빠.'],['이자헌','잡담은 거기까지 하겠습니다. 이번 탐사는 다섯 명 전원이 함께 움직입니다.'],['박민성','넵, 과장님!'],['이자헌','지침서를 읽고 서명하십시오.']],paper)}
 function paper(){noise(.5,.5,3500);$('app').innerHTML=`<div id="doc"><h2>탐사 지침서 · 자정의 만찬</h2><p>백일몽 주식회사 임시 식별번호 MB-C-013.</p><p>눈이 그치지 않는 호텔의 만찬장.<br>자정에 착석한 손님은<br>여섯 코스가 끝날 때까지<br>일어설 수 없다.</p><p><b>진행 방법</b><br>건배는 주인이 울린 순서대로 따른다.<br>수프는 머금되 삼키지 않는다.<br>생선은 웨이터가 등진 동안에만 바른다.<br>주요리는 정해진 자리에서 받는다.<br>작별할 때는 감사를 전하고 퇴근을 알린다.</p><p><b>주의 사항</b><br>다시 오겠다고 약속하지 말 것.<br>대접을 거절하지 말 것.<br>접시의 수와 사람의 수가 다르면,<br>접시를 믿을 것.</p></div><input id="sg" placeholder="서명란: ${me}" aria-label="서명">`;
 btn('서명한다',()=>{if($('sg').value.trim()!==me){$('sg').value='';$('sg').placeholder='자신의 이름 “'+me+'”을 정확히 적으십시오';return}
 noise(.7,.6,2200,6);noise(2.2,.7,160,3);const d=document.createElement('div');d.id='card';d.textContent='어둠에 진입합니다';document.body.append(d);tone(45,2.5,.5,'sawtooth');$('app').innerHTML='';setTimeout(()=>{d.remove();course()},1900)},$('app'));scrollTo(0,0)}
 const mute=document.createElement('button');mute.textContent='🔊';mute.setAttribute('aria-label','소리 켜기와 끄기');mute.style.cssText='position:fixed;top:calc(6px + env(safe-area-inset-top,0px));right:6px;width:auto;padding:4px 9px;z-index:9';mute.onclick=()=>{if(!ac)return;const on=ac.state=='running';on?ac.suspend():ac.resume();mute.textContent=on?'🔇':'🔊'};document.body.append(mute);
 const _win=win;win=()=>{noise(.3,.5,5000,9);_win()};
 const _title=title;title=()=>{fx.textContent='';o=20;dead=[];_title()};
-const _end=end;end=ok=>{_end(ok);if(dead.includes('이자헌')){const h=$('app').querySelector('h2'),t=$('app').querySelector('p');h.textContent='게임 오버: 유일한 동행';t.textContent='이자헌은 이미 없다. 마지막으로 남아 있던 진짜였다. 빈 의자들이 당신을 향해 웃고, 당신도 따라 웃는다.'}if(ok){fx.textContent='';o=20;dead=[]}else{o=100;bleed(40)}};
+const _end=end;end=ok=>{_end(ok);if(!ok&&!truth&&dead.includes('이자헌')){const h=$('app').querySelector('h2'),t=$('app').querySelector('p');h.textContent='게임 오버: 혼자 남은 손님';t.textContent='마지막 의자까지 비었다. 당신은 혼자인 줄도 모르고 빈 접시에 대고 웃는다. 멀리서 누군가 당신의 이름을 부르지만, 이제 들리지 않는다.'}if(ok){fx.textContent='';o=20;dead=[]}else{o=100;bleed(40)}};
 setInterval(()=>veil.style.opacity=Math.min(.65,Math.max(0,(o-20)/85+dead.length*.07)),300);
 (function pulse(){if(o>25&&o<100&&$('table'))tone(52,.18,Math.min(.5,o/180));setTimeout(pulse,1400-o*9)})();
-title();
+function door(done){const d=document.createElement('div');d.id='door';document.body.append(d);
+noise(.15,1,900,3);tone(70,.4,.6,'square');
+if(ac){const o1=ac.createOscillator(),a=ac.createGain(),f=ac.createBiquadFilter(),t=ac.currentTime+.35;o1.type='sawtooth';f.type='bandpass';f.frequency.value=900;f.Q.value=6;
+o1.frequency.setValueAtTime(90,t);[150,105,190,120,230].forEach((v,i)=>o1.frequency.linearRampToValueAtTime(v,t+.35*(i+1)));a.gain.setValueAtTime(.001,t);a.gain.linearRampToValueAtTime(.35,t+.2);a.gain.exponentialRampToValueAtTime(.001,t+1.8);o1.connect(f).connect(a).connect(ac.destination);o1.start(t);o1.stop(t+1.8)}
+[2200,2750,3300].forEach(ms=>setTimeout(()=>{noise(.2,.9,180,2);tone(65,.2,.4)},ms));setTimeout(()=>{d.remove();done()},3600)}
+let fails=0;const _f2=fail;fail=w=>{fails++;_f2(w)};
+const _e2=end;end=ok=>{_e2(ok);if(!ok)return;window.dawn=true;document.body.classList.add('dawn');(window.ambG||[]).forEach(g=>g.value=0);tone(523,2.5,.12);
+$('app').innerHTML=`<div class="report"><b>어둠 탐사 보고서</b><br>식별번호 MB-C-013 · 자정의 만찬<hr><p><b>개요</b><br>자정에 착석한 손님은 여섯 코스를<br>마치기 전까지 일어설 수 없음.</p><p><b>경과</b><br>탐사자 ${me}, 만찬장에 단독 착석.<br>동료 네 명의 환각을 동반함.<br>코스 실패 ${fails}회.</p><p><b>특이 사항</b><br>투입 전 경미했던 오염이<br>만찬 중 급격히 진행됨.<br>동행자의 판단 착오가 있었음.</p><p><b>결과</b><br>전 코스 종료. 2명 귀환.<br>작성자 · 이자헌</p></div><input id="sg" placeholder="서명란: ${me}" aria-label="서명">`;
+btn('서명한다',()=>{if($('sg').value.trim()!==me){$('sg').value='';$('sg').placeholder='“'+me+'”이라고 적으십시오';return}
+noise(.6,.4,2400,6);say([['이자헌','서명 확인했습니다.'],['이자헌','나갑시다, {n} 씨.'],['나','…과장님은, 진짜 맞죠?'],['이자헌','맞습니다. 확인이 필요하면 몇 번이든 물으십시오.'],['이자헌','복귀하면 여우 상담실에 방문하는 것을 권합니다.'],['이자헌','수치를 낮추는 것과, 본 것을 정리하는 것은 다른 일입니다.'],['나','혼자 가야 해요?'],['이자헌','상담실 앞까지는 동행하겠습니다.']],()=>{$('app').innerHTML=`<div class="exit" aria-hidden="true"></div><div class="floor" aria-hidden="true"></div><h2>퇴근</h2><p style="text-align:center">문이 열리고 아침 공기가 들어온다.<br>이자헌은 문을 잡은 채 당신을 기다린다.</p><div class="slip"><b>퇴근 기록</b><div><span>사원</span><span>${me}</span></div><div><span>퇴근 시각</span><span>오전 6:00</span></div><div><span>동행</span><span>이자헌</span></div><div><span>코스 실패</span><span>${fails}회</span></div></div><div class="memo">🦊 <b>여우 상담실 방문 권장</b><br>“상담실 앞까지는 동행하겠습니다.”<br>— 이자헌</div>`;btn('다시 초대받기',title,$('app'))})},$('app'));scrollTo(0,0)};
+const _t2=title;title=()=>{window.dawn=false;fails=0;document.body.classList.remove('dawn');(window.ambG||[]).forEach(g=>g.value=.05);_t2()};
+function warn(){$('app').innerHTML=`<h2>⚠ 입장 전 경고 ⚠</h2><div class="warn">본 어둠에는 공포를 유발하는 요소가 포함되어 있습니다.<br><br>피가 튀는 연출, 동료의 죽음,<br>정신 오염과 환각 묘사,<br>갑작스러운 소리, 화면의 흔들림과 번쩍임.<br><br>이런 표현이 힘들거나 빛 자극에 민감하다면 입장하지 마십시오. 도중에 힘들면 바로 창을 닫아 주세요.</div>`;btn('위 내용을 확인했으며, 입장합니다',title,$('app'))}
+warn();
 </script></body></html>
